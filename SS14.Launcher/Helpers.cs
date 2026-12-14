@@ -68,7 +68,7 @@ public static class Helpers
             using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancel);
             if (!response.IsSuccessStatusCode)
             {
-                throw new DownloadException(
+                throw new LauncherException(
                     $"Download server returned HTTP {(int)response.StatusCode} ({response.StatusCode})",
                     ErrorCodes.NetDownloadHttp);
             }
@@ -97,7 +97,7 @@ public static class Helpers
                 catch (Exception e) when (e is IOException or HttpRequestException)
                 {
                     // Not a local disk problem (those come from the write below), the connection dropped
-                    throw new DownloadException("Download was interrupted", ErrorCodes.NetDownloadInterrupted, e);
+                    throw new LauncherException("Download was interrupted", ErrorCodes.NetDownloadInterrupted, e);
                 }
 
                 if (read == 0)
