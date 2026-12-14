@@ -25,7 +25,6 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
     private readonly DataManager _cfg = Locator.Current.GetRequiredService<DataManager>();
     private readonly MainWindowViewModel? _windowVm;
 
-    private DevFakeServer? _fakeServer;
     private DevelopmentFailure? _selectedFailure;
 
     // Used by the XAML designer.
@@ -111,10 +110,6 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
             new("Connect: nothing is listening (refused)", () => Connect("ss14://127.0.0.1:1")),
             new("Connect: unknown host", () => Connect("ss14://this-host-does-not-exist.invalid")),
             new("Connect: address that isn't one", () => Connect("http://not-an-ss14-address")),
-            new("Connect: server sends broken JSON", () => ConnectToFakeServer(DevFakeServerMode.BadJson)),
-            new("Connect: server sends an empty answer", () => ConnectToFakeServer(DevFakeServerMode.NullJson)),
-            new("Connect: server answers 404", () => ConnectToFakeServer(DevFakeServerMode.NotFound)),
-            new("Connect: server hangs up mid-answer", () => ConnectToFakeServer(DevFakeServerMode.Truncated)),
         ];
 
         failures.AddRange(BuildHintFailures());
@@ -221,14 +216,6 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
     {
         if (_windowVm != null)
             ConnectingViewModel.StartConnect(_windowVm, address);
-    }
-
-    private void ConnectToFakeServer(DevFakeServerMode mode)
-    {
-        _fakeServer?.Dispose();
-        _fakeServer = new DevFakeServer(mode, TimeSpan.FromMinutes(2));
-
-        Connect($"ss14://127.0.0.1:{_fakeServer.Port}");
     }
 
     public override string Name

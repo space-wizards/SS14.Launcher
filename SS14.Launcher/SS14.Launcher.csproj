@@ -38,7 +38,6 @@
     <Compile Remove="ViewModels\MainWindowTabs\DevelopmentTabViewModel.cs" />
     <Compile Remove="ViewModels\MainWindowTabs\DevelopmentFailure.cs" />
     <Compile Remove="Views\MainWindowTabs\DevelopmentTabView.xaml.cs" />
-    <Compile Remove="Utility\DevFakeServer.cs" />
     <AvaloniaXaml Remove="Views\MainWindowTabs\DevelopmentTabView.xaml" />
   </ItemGroup>
   <ItemGroup>
