@@ -130,7 +130,7 @@ public class App : Application
 
     private void OnStartup(object? s, ControlledApplicationLifetimeStartupEventArgs e)
     {
-        StartupState.UiStarted();
+        Program.UiStarting = false;
 
         var loc = Locator.Current.GetRequiredService<LocalizationManager>();
         var msgr = Locator.Current.GetRequiredService<LauncherMessaging>();

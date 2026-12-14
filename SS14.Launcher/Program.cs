@@ -33,6 +33,9 @@ namespace SS14.Launcher;
 
 internal static class Program
 {
+    // True while Avalonia is starting
+    internal static volatile bool UiStarting;
+
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
@@ -128,7 +131,7 @@ internal static class Program
 
         try
         {
-            StartupState.UiStarting();
+            UiStarting = true;
             BuildAvaloniaApp(cfg).StartWithClassicDesktopLifetime(args);
         }
         catch (Exception ex)
@@ -186,7 +189,7 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             var exception = e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString());
-            var code = ErrorClassifier.ClassifyPrecisely(exception) ?? StartupState.CrashCode;
+            var code = ErrorClassifier.ClassifyPrecisely(exception) ?? (UiStarting ? ErrorCodes.GenNoGraphics : ErrorCodes.GenCrash);
 
             Log.Fatal(exception, "Unhandled exception ({ErrorCode})", code);
             Log.CloseAndFlush();
