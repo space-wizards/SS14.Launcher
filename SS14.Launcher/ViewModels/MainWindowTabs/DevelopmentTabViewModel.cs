@@ -1,16 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Http;
-using System.Net.Sockets;
-using System.Reflection;
-using System.Security.Authentication;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Data.Sqlite;
-using Serilog;
 using Splat;
 using SS14.Launcher.Errors;
 using SS14.Launcher.Localization;
@@ -64,7 +55,7 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
 
     private DevelopmentFailure[] BuildFailures()
     {
-        List<DevelopmentFailure> failures =
+        return
         [
             // Exceptions nothing catches. The UI handler gives these GEN-003, except the thread, which is a crash.
             new($"{Short(ErrorCodes.GenBackground)}: Unhandled: throw in a button handler (overlay)", () =>
@@ -77,25 +68,6 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
                 new Thread(() => throw new InvalidOperationException("Test exception from a new thread")).Start()),
             new($"{Short(ErrorCodes.GenBackground)}: Unhandled: throw 10 times in a row (trips the limiter, CLOSES the launcher)",
                 ThrowRepeatedly),
-
-            // Exceptions the classifier turns into a code, shown in an overlay.
-            ClassifyEntry("file in use", new IOException("File is in use",
-                OperatingSystem.IsWindows() ? unchecked((int)0x80070020) : 16)),
-            ClassifyEntry("disk full", new IOException("Disk is full",
-                OperatingSystem.IsWindows() ? unchecked((int)0x80070070) : 28)),
-            ClassifyEntry("permission denied", new UnauthorizedAccessException("Access denied")),
-            ClassifyEntry("path too long", new PathTooLongException()),
-            ClassifyEntry("database busy", new SqliteException("database is locked", 5)),
-            ClassifyEntry("database can't be opened", new SqliteException("unable to open", 14)),
-            ClassifyEntry("host not found", new HttpRequestException("Request failed",
-                new SocketException((int)SocketError.HostNotFound))),
-            ClassifyEntry("connection refused", new HttpRequestException("Request failed",
-                new SocketException((int)SocketError.ConnectionRefused))),
-            ClassifyEntry("TLS failure", new HttpRequestException("Request failed",
-                new AuthenticationException("The remote certificate is invalid"))),
-            ClassifyEntry("request timeout", new TaskCanceledException("Timed out", new TimeoutException())),
-            ClassifyEntry("missing native library", new DllNotFoundException("libsodium")),
-            ClassifyEntry("corrupt download", new InvalidDataException("Corrupt data")),
 
             // The overlays other parts of the launcher show, with their real text.
             OverlayEntry("offline", "offline", ErrorCodes.NetNoConnection),
@@ -111,53 +83,10 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
             new("Connect: unknown host", () => Connect("ss14://this-host-does-not-exist.invalid")),
             new("Connect: address that isn't one", () => Connect("http://not-an-ss14-address")),
         ];
-
-        failures.AddRange(BuildHintFailures());
-
-        return failures.ToArray();
-    }
-
-    /// <summary>
-    /// One entry for every error code that has a hint in the locale files, to see its hint. Found by looking, so
-    /// this keeps up with new codes and hints on its own.
-    /// </summary>
-    private IEnumerable<DevelopmentFailure> BuildHintFailures()
-    {
-        return typeof(ErrorCodes)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(f => f.FieldType == typeof(ErrorCode))
-            .Select(f => (Name: f.Name, Code: (ErrorCode)f.GetValue(null)!))
-            .Where(c => ErrorHints.Get(c.Code, _loc) != null)
-            .OrderBy(c => c.Code.Area)
-            .ThenBy(c => c.Code.Number)
-            .Select(c => new DevelopmentFailure(
-                $"{Short(c.Code)}: Hint, {Humanize(c.Name, c.Code.Area)}",
-                // Thrown out of the button handler, so it goes through the real crash handling and the overlay.
-                () => throw new LauncherException($"Test exception carrying {c.Code}", c.Code)));
     }
 
     // The code without its SS14L prefix, as in NET-007.
     private static string Short(ErrorCode code) => $"{code.Area}-{code.Number:D3}";
-
-    // "NetDnsFailed" in the NET area becomes "Dns failed".
-    private static string Humanize(string fieldName, string area)
-    {
-        var name = fieldName.StartsWith(area, StringComparison.OrdinalIgnoreCase)
-            ? fieldName[area.Length..]
-            : fieldName;
-
-        var words = Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", " ").ToLowerInvariant();
-
-        return words.Length == 0 ? fieldName : char.ToUpperInvariant(words[0]) + words[1..];
-    }
-
-    private DevelopmentFailure ClassifyEntry(string name, Exception e)
-    {
-        // What it classifies as depends on the operating system, so ask now.
-        var code = ErrorClassifier.Classify(e);
-
-        return new DevelopmentFailure($"{Short(code)}: Classify: {name}", () => Classify(e));
-    }
 
     private DevelopmentFailure OverlayEntry(string name, string stringName, ErrorCode code)
     {
@@ -197,14 +126,6 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
     private static void StartFaultingTask()
     {
         _ = Task.Run(() => throw new InvalidOperationException("Test exception from a background task"));
-    }
-
-    private void Classify(Exception e)
-    {
-        var code = ErrorClassifier.Classify(e);
-        Log.Information(e, "Development tab: classified a test exception as {ErrorCode}", code);
-
-        ShowOverlay("error-overlay-title-unexpected", "error-overlay-desc-unexpected", code);
     }
 
     private void ShowOverlay(string titleKey, string descriptionKey, ErrorCode code)
