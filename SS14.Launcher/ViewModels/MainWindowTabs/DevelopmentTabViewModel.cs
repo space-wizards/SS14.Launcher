@@ -1,4 +1,9 @@
-﻿using Splat;
+﻿using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Splat;
+using SS14.Launcher.Errors;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models.Data;
 using SS14.Launcher.Utility;
@@ -9,14 +14,129 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
 {
     private readonly LocalizationManager _loc = LocalizationManager.Instance;
     private readonly DataManager _cfg = Locator.Current.GetRequiredService<DataManager>();
+    private readonly MainWindowViewModel? _windowVm;
 
-    public DevelopmentTabViewModel()
+    private DevelopmentFailure? _selectedFailure;
+
+    // Used by the XAML designer.
+    public DevelopmentTabViewModel() : this(null)
     {
+    }
+
+    public DevelopmentTabViewModel(MainWindowViewModel? windowVm)
+    {
+        _windowVm = windowVm;
+
         // TODO: This sucks and leaks.
         _cfg.GetCVarEntry(CVars.EngineOverrideEnabled).PropertyChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(Name));
         };
+
+        Failures = BuildFailures();
+        _selectedFailure = Failures[0];
+    }
+
+    /// <summary>
+    /// Ways to make the launcher fail, to see what the user would see.
+    /// </summary>
+    public IReadOnlyList<DevelopmentFailure> Failures { get; }
+
+    public DevelopmentFailure? SelectedFailure
+    {
+        get => _selectedFailure;
+        set => SetProperty(ref _selectedFailure, value);
+    }
+
+    public void TriggerFailure()
+    {
+        SelectedFailure?.Run();
+    }
+
+    private DevelopmentFailure[] BuildFailures()
+    {
+        return
+        [
+            // Exceptions nothing catches. The UI handler gives these GEN-003, except the thread, which is a crash.
+            new($"{Short(ErrorCodes.GenBackground)}: Unhandled: throw in a button handler (overlay)", () =>
+                throw new InvalidOperationException("Test exception from a button handler")),
+            new($"{Short(ErrorCodes.GenBackground)}: Unhandled: throw in an async void method (overlay)",
+                ThrowInAsyncVoid),
+            new($"{Short(ErrorCodes.GenBackground)}: Unhandled: fault a background task (only logged)",
+                FaultBackgroundTask),
+            new($"{Short(ErrorCodes.GenCrash)}: Unhandled: throw on a new thread (CRASHES the launcher)", () =>
+                new Thread(() => throw new InvalidOperationException("Test exception from a new thread")).Start()),
+            new($"{Short(ErrorCodes.GenBackground)}: Unhandled: throw 10 times in a row (trips the limiter, CLOSES the launcher)",
+                ThrowRepeatedly),
+
+            // The overlays other parts of the launcher show, with their real text.
+            OverlayEntry("offline", "offline", ErrorCodes.NetNoConnection),
+            OverlayEntry("settings could not be saved", "save-settings", ErrorCodes.DbSaveSettings),
+            OverlayEntry("unexpected error", "unexpected", ErrorCodes.GenBackground),
+            OverlayEntry("could not clear content", "clear-content", ErrorCodes.DbClearContent),
+            OverlayEntry("could not clear engines", "clear-engines", ErrorCodes.IoClearEngines),
+            OverlayEntry("could not open a link", "open-external", ErrorCodes.IoOpenExternal),
+            OverlayEntry("running from a translocated location", "translocated", ErrorCodes.GenTranslocated),
+
+            // Real connects, because thats the easiest way to do this. The code depends on what happens.
+            new("Connect: nothing is listening (refused)", () => Connect("ss14://127.0.0.1:1")),
+            new("Connect: unknown host", () => Connect("ss14://this-host-does-not-exist.invalid")),
+            new("Connect: address that isn't one", () => Connect("http://not-an-ss14-address")),
+        ];
+    }
+
+    // The code without its SS14L prefix, as in NET-007.
+    private static string Short(ErrorCode code) => $"{code.Area}-{code.Number:D3}";
+
+    private DevelopmentFailure OverlayEntry(string name, string stringName, ErrorCode code)
+    {
+        return new DevelopmentFailure(
+            $"{Short(code)}: Overlay: {name}",
+            () => ShowOverlay($"error-overlay-title-{stringName}", $"error-overlay-desc-{stringName}", code));
+    }
+
+    private static void ThrowRepeatedly()
+    {
+        for (var i = 1; i <= 10; i++)
+        {
+            var n = i;
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                throw new InvalidOperationException($"Test exception {n} of 10"));
+        }
+    }
+
+    private static async void ThrowInAsyncVoid()
+    {
+        await Task.Yield();
+        throw new InvalidOperationException("Test exception from an async void method");
+    }
+
+    private static void FaultBackgroundTask()
+    {
+        StartFaultingTask();
+
+        // Unobserved task exceptions are only reported when the task is finalized, so make that happen.
+        _ = Task.Delay(200).ContinueWith(_ =>
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        });
+    }
+
+    private static void StartFaultingTask()
+    {
+        _ = Task.Run(() => throw new InvalidOperationException("Test exception from a background task"));
+    }
+
+    private void ShowOverlay(string titleKey, string descriptionKey, ErrorCode code)
+    {
+        _windowVm?.ShowErrorOverlay(titleKey, descriptionKey, code);
+    }
+
+    private void Connect(string address)
+    {
+        if (_windowVm != null)
+            ConnectingViewModel.StartConnect(_windowVm, address);
     }
 
     public override string Name
