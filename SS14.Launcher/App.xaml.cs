@@ -225,6 +225,12 @@ public class App : Application
             viewModel.ShouldShowAuthOverrideWarning = true;
         }
 
+        if (OperatingSystem.IsMacOS() && LauncherDiagnostics.GetProcessorModel().Contains("VirtualApple"))
+        {
+            Log.Information("Apple Silicon in Rosetta (VirtualApple) mode detected.");
+            viewModel.ShouldShowRosettaWarning = true;
+        }
+
         window.Show();
     }
 

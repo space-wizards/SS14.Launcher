@@ -534,12 +534,6 @@ tab-home-add-favorite = Ajouter aux favoris
 tab-options-flip = { "*" }retourner
 login-login-show-password = Afficher le mot de passe
 tab-options-desc-incompatible = Cette option a été désactivée parce qu'elle est incompatible avec votre platforme.
-main-window-rosetta-desc =
-    Il semble que vous utilisiez un Mac Apple Silicon et que vous exécutiez le jeu avec Rosetta 2. Vous pourriez bénéficier de meilleures performances et d’une autonomie accrue en lançant le jeu en mode natif.
-
-    Pour ce faire, faites un clic droit sur le lanceur dans Finder, sélectionnez « Lire les informations » (Get Info) et décochez « Ouvrir avec Rosetta ». Redémarrez ensuite le lanceur de jeu.
-
-    Si vous exécutez intentionnellement le jeu avec Rosetta 2, vous pouvez ignorer ce message et il ne réapparaîtra plus. Toutefois, si vous tentez de résoudre un problème, merci de le signaler via un rapport de bug.
 main-window-intel-degrade-desc =
     Les processeurs Intel de 13e/14e génération sont connus pour se dégrader progressivement, voire tomber en panne, en raison d’un bug de microcode d’Intel. Nous ne pouvons malheureusement pas déterminer si votre processeur est actuellement affecté par ce bug ; cet avertissement s’affiche donc pour tous les utilisateurs de ces processeurs.
 

@@ -195,11 +195,11 @@ main-window-intel-degrade-desc =
 main-window-intel-degrade-accept = I understand and have taken the necessary precautions.
 main-window-rosetta-title = You are running the game using Rosetta 2!
 main-window-rosetta-desc =
-    You seem to be on an Apple Silicon Mac and are running the game using Rosetta 2. You may enjoy better performance and battery life by running the game natively.
+    You seem to be on an Apple Silicon Mac and are running the game using Rosetta 2 (Intel Emulation). You may enjoy better performance and battery life by running the game natively.
 
-    To do this, right click the launcher in Finder, select "Get Info" and uncheck "Open using Rosetta". After that, restart the launcher.
+    To do this, right click the launcher in Finder, select "Get Info" and uncheck "Open using Rosetta". After that, restart the launcher. On Steam you will need to right click on the game > Manage > Browse local files to get to the right folder.
 
-    If you are intentionally running the game using Rosetta 2, you can dismiss this message and it will not appear again. Although if you are doing this in an attempt to fix a problem, please make a bug report.
+    If you are intentionally running the game using Rosetta 2 in an attempt to fix a problem that only effects Apple Silicon, please make a bug report instead.
 main-window-rosetta-accept = Continue
 main-window-background-fetch-title = Download updates in the background?
 main-window-background-fetch-desc =

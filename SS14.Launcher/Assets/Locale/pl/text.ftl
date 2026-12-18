@@ -561,10 +561,4 @@ main-window-intel-degrade-accept = Rozumiem, zostały podjęte niezbędne środk
 main-window-rosetta-title = Gra działa przy użyciu Rosetta 2!
 main-window-rosetta-accept = Kontynuuj
 button-done = Zrobione!
-main-window-rosetta-desc =
-    Wygląda na to że korzystasz z Apple Silicon Mac i gra działa przy użyciu Rosetta 2. Możliwa jest lepsza wydajność i żywotność baterii przez uruchamianie gry natywnie.
-
-    Żeby to zrobić, kliknij prawym przyciskiem myszy na launcher w Finderze, wybierz "Get Info" i odznacz "Open using Rosetta". Po tym, włącz ponownie launcher.
-
-    Jeżeli celowo włączasz grę przy użyciu Rosetta 2, możesz odrzucić tę wiadomość żeby się nie pojawiła ponownie. Choć jeżeli to robisz żeby obejść jakiś błąd, prosimy aby został on zreportowany.
 tab-options-clear-content-close-client = Najpierw zamknij innych klientów

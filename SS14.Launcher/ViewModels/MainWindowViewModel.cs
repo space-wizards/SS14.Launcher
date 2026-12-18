@@ -467,14 +467,4 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
 
         return affectedGenerations.Any(match.Value.Contains) && !excludedSuffixes.Any(match.Value.EndsWith);
     }
-
-    private static bool IsAppleSiliconInRosetta()
-    {
-        if (!OperatingSystem.IsMacOS())
-            return false;
-
-        var processor = LauncherDiagnostics.GetProcessorModel();
-
-        return processor.Contains("VirtualApple");
-    }
 }
