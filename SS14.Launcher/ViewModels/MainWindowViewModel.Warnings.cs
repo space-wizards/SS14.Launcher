@@ -86,6 +86,7 @@ public sealed partial class MainWindowViewModel
             DescriptionKey = "main-window-intel-degrade-desc",
             AcceptKey = "main-window-intel-degrade-accept",
             ShouldShow = IsVulnerableToIntelDegradation,
+            IsDanger = true,
             CountdownSeconds = 5
         },
         new()
@@ -94,7 +95,9 @@ public sealed partial class MainWindowViewModel
             TitleKey = "main-window-rosetta-title",
             DescriptionKey = "main-window-rosetta-desc",
             AcceptKey = "main-window-rosetta-accept",
-            ShouldShow = IsAppleSiliconInRosetta
+            ShouldShow = () => ShouldShowRosettaWarning,
+            OnAccept = () => ShouldShowRosettaWarning = false,
+            Remember = false
         },
         // A question rather than a warning, so it comes after the ones the user has to read.
         new()
@@ -225,6 +228,16 @@ public sealed partial class MainWindowViewModel
     }
 
     public bool ShouldShowAuthOverrideWarning
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+                WarningsChanged();
+        }
+    }
+
+    public bool ShouldShowRosettaWarning
     {
         get;
         set
