@@ -88,6 +88,6 @@ public class OptionsTabViewModel : MainWindowTabViewModel
 
     public void OpenAccountSettings()
     {
-        Helpers.OpenUri(ConfigConstants.AccountManagementUrl);
+        Helpers.OpenUri(ConfigConstants.AccountManagementUrl.GetPreferredUrl());
     }
 }

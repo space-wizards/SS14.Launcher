@@ -101,6 +101,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         _cfg.Logins.Connect()
             .Subscribe(_ => OnPropertyChanged(new PropertyChangedEventArgs(nameof(AccountDropDownVisible))));
 
+        // Fires from whatever request noticed, so hop over to the UI thread.
+        ConfigConstants.InfraRoute.PreferredIndexChanged += () =>
+            Dispatcher.UIThread.Post(() => OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsOnFallbackRoute))));
+
         // Start the countdown if the first warning to show needs one.
         _warnings = BuildWarnings();
         WarningsChanged();
@@ -153,6 +157,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
     }
 
     public bool IsBackgroundUpdating => _updater.IsBackgroundUpdating;
+
+    public bool IsOnFallbackRoute => ConfigConstants.InfraRoute.IsOnFallback;
 
     public string Version => $"v{LauncherVersion.Version}";
 
@@ -240,19 +246,31 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
 
     private static async Task<bool> CanFindAuthServerAsync()
     {
+        // Any of them will do, the fallback is the whole point when the primary is blocked.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        List<Task<IPAddress[]>> lookups;
         try
         {
-            var host = new Uri(ConfigConstants.AuthUrl.Urls[0]).Host;
-
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-            await Dns.GetHostAddressesAsync(host, timeout.Token);
-
-            return true;
+            lookups = ConfigConstants.AuthUrl.Urls
+                .Select(url => Dns.GetHostAddressesAsync(new Uri(url).Host, timeout.Token))
+                .ToList();
         }
         catch (Exception)
         {
+            // Someone fed the auth override a URL that isn't one.
             return false;
         }
+
+        while (lookups.Count > 0)
+        {
+            var done = await Task.WhenAny(lookups);
+            if (done.IsCompletedSuccessfully)
+                return true;
+
+            lookups.Remove(done);
+        }
+
+        return false;
     }
 
     // macOS runs a quarantined app from a random read-only copy ("App Translocation", according to the docs) until it is moved somewhere.
