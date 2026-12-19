@@ -76,7 +76,7 @@ public sealed partial class AuthTfaViewModel : BaseLoginViewModel
     {
         // I don't want to implement recovery code stuff, so if you need them,
         // bloody use them to disable your authenticator app online.
-        Helpers.OpenUri(ConfigConstants.AccountManagementUrl);
+        Helpers.OpenUri(ConfigConstants.AccountManagementUrl.GetPreferredUrl());
     }
 
     public void Cancel()

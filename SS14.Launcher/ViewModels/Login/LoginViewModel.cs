@@ -111,18 +111,18 @@ public partial class LoginViewModel : BaseLoginViewModel
     public void RegisterPressed()
     {
         // Registration is purely via website now, sorry.
-        Helpers.OpenUri(ConfigConstants.AccountRegisterUrl);
+        Helpers.OpenUri(ConfigConstants.AccountRegisterUrl.GetPreferredUrl());
     }
 
     public void ResendConfirmationPressed()
     {
         // Resending confirmation is purely via website now, sorry.
-        Helpers.OpenUri(ConfigConstants.AccountResendConfirmationUrl);
+        Helpers.OpenUri(ConfigConstants.AccountResendConfirmationUrl.GetPreferredUrl());
     }
 
     public void ForgotPasswordPressed()
     {
         // Forgot password is purely via website now, sorry.
-        Helpers.OpenUri(ConfigConstants.AccountForgotPasswordUrl);
+        Helpers.OpenUri(ConfigConstants.AccountForgotPasswordUrl.GetPreferredUrl());
     }
 }

@@ -139,6 +139,8 @@
         </Viewbox>
         <TextBlock Text="{loc:Loc main-window-background-updating}" Classes="SubText" VerticalAlignment="Center" />
       </StackPanel>
+      <TextBlock Text="{loc:Loc main-window-fallback-route}" Classes="SubText" VerticalAlignment="Center"
+                 IsVisible="{Binding IsOnFallbackRoute}" />
       <TextBlock Text="{Binding Version}" Classes="SubText" VerticalAlignment="Center" />
     </StackPanel>
   </Panel>

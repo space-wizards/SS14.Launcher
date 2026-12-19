@@ -174,6 +174,7 @@ main-window-early-access-title = Heads up!
 main-window-early-access-desc = Space Station 14 is still very much in alpha. We hope you like what you see, and maybe even stick around, but make sure to keep your expectations modest for the time being.
 main-window-early-access-accept = Got it!
 main-window-background-updating = Updating content...
+main-window-fallback-route = Using fallback connection
 main-window-epilepsy-title = Photosensitivity warning
 main-window-epilepsy-desc =
     A very small percentage of people may experience seizures or loss of consciousness when exposed to flashing lights or certain visual patterns, even if they have no history of epilepsy.
