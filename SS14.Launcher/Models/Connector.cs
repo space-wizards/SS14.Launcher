@@ -717,7 +717,7 @@ public partial class Connector : ObservableObject
             basePath = Path.GetFullPath(Path.Combine(
                 LauncherPaths.DirLauncherInstall,
                 "..", "..", "..", "..",
-                "SS14.Loader", "bin", buildConfiguration, "net10.0"));
+                "SS14.Loader", "bin", buildConfiguration, "net11.0"));
         }
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.FreeBSD))

@@ -17,7 +17,7 @@ from download_net_runtime import (
 )
 from exe_set_subsystem import set_subsystem
 
-TFM = "net10.0"
+TFM = "net11.0"
 
 p = os.path.join
 
