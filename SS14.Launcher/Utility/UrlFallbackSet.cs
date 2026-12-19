@@ -25,7 +25,7 @@ public sealed class UrlFallbackSet
 
         if (stats != null)
         {
-            if (stats.RequestCount.Length != urls.Length)
+            if (stats.Count != urls.Length)
                 throw new ArgumentException("Stats has wrong length!");
             Stats = stats;
         }
@@ -79,12 +79,16 @@ public sealed class UrlFallbackSet
         Func<string, HttpRequestMessage> builder,
         CancellationToken cancel = default)
     {
-        var (response, index) = await HappyEyeballsHttp.ParallelTask(
+        // Lead with the preferred route, so people stuck on the fallback don't sit through the primary timing out on every single request.
+        var order = GetAttemptOrder();
+
+        var (response, attempt) = await HappyEyeballsHttp.ParallelTask(
             Urls.Length,
-            (i, token) => AttemptConnection(httpClient, builder(Urls[i]), token),
+            (i, token) => AttemptConnection(httpClient, builder(Urls[order[i]]), token),
             AttemptDelay,
             cancel).ConfigureAwait(false);
 
+        var index = order[attempt];
         Stats.AddSuccessfulRequest(index);
 
         Log.Verbose("Successfully connected to {Url}", Urls[index]);
@@ -109,13 +113,31 @@ public sealed class UrlFallbackSet
             cancel
         ).ConfigureAwait(false);
 
+        try
+        {
+            // Headers showing up means nothing when someone's throttling the connection to a crawl,
+            // so only call it a win once the whole body is here. These should be small fetches anyways...
+            await response.Content.LoadIntoBufferAsync(cancel).ConfigureAwait(false);
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+
         return response;
     }
 
-    public string GetMostSuccessfulUrl()
+    private int[] GetAttemptOrder()
     {
-        var maxUrl = Enumerable.Range(0, Urls.Length).MaxBy(i => Stats.RequestCount[i]);
-        return Urls[maxUrl];
+        // Preferred one first, the rest stay around as backup in their usual order.
+        var preferred = Stats.PreferredIndex;
+        return [preferred, ..Enumerable.Range(0, Urls.Length).Where(i => i != preferred)];
+    }
+
+    public string GetPreferredUrl()
+    {
+        return Urls[Stats.PreferredIndex];
     }
 
     public static UrlFallbackSet operator +(UrlFallbackSet set, string s)
@@ -134,15 +156,37 @@ public sealed class UrlFallbackSet
     }
 }
 
+/// <summary>
+/// Which route a group of <see cref="UrlFallbackSet"/>s should lead with. Share one between sets that sit
+/// behind the same thing getting blocked, so one of them falling over moves all of them.
+/// </summary>
 public sealed class UrlFallbackSetStats(int countUrls)
 {
-    // I don't actually think we're gonna have more than 2 billion requests in the app's lifetime,
-    // but I definitely know we're never gonna have 2^63.
-    public readonly long[] RequestCount = new long[countUrls];
+    public readonly int Count = countUrls;
+
+    private int _preferredIndex;
+
+    // Only ever moves forward. If anything past the primary had to step in,
+    // the primary's burnt for the rest of the session.
+    public int PreferredIndex => Volatile.Read(ref _preferredIndex);
+
+    public bool IsOnFallback => PreferredIndex > 0;
+
+    /// <summary>Raised from whatever thread did the request, so marshal it yourself.</summary>
+    public event Action? PreferredIndexChanged;
 
     public void AddSuccessfulRequest(int idx)
     {
-        Interlocked.Increment(ref RequestCount[idx]);
+        int current;
+        do
+        {
+            current = Volatile.Read(ref _preferredIndex);
+            if (idx <= current)
+                return;
+        } while (Interlocked.CompareExchange(ref _preferredIndex, idx, current) != current);
+
+        Log.Warning("Route #{Old} looks dead, everything's on route #{New} now", current, idx);
+        PreferredIndexChanged?.Invoke();
     }
 }
 

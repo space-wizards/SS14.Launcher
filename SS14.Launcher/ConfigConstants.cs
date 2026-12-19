@@ -30,16 +30,22 @@ public static class ConfigConstants
     // Amount of time to wait to let a redialling client properly die
     public const int LauncherCommandsRedialWaitTimeout = 1000;
 
-    private static readonly UrlFallbackSetStats StatsHubInfra = new(2);
+    public static readonly UrlFallbackSetStats InfraRoute = new(2);
+    public static readonly UrlFallbackSetStats CdnRoute = new(2);
 
-    public static readonly UrlFallbackSet AuthUrl = new(["https://auth.spacestation14.com/", "https://auth.fallback.spacestation14.com/"], StatsHubInfra);
-    public static readonly UrlFallbackSet[] DefaultHubUrls = [new(["https://hub.spacestation14.com/", "https://hub.fallback.spacestation14.com/"], StatsHubInfra)];
+    public static readonly UrlFallbackSet AuthUrl = new(["https://auth.spacestation14.com/", "https://auth.fallback.spacestation14.com/"], InfraRoute);
+    public static readonly UrlFallbackSet[] DefaultHubUrls = [new(["https://hub.spacestation14.com/", "https://hub.fallback.spacestation14.com/"], InfraRoute)];
     public const string DiscordUrl = "https://discord.ss14.io/";
-    public const string AccountBaseUrl = "https://account.spacestation14.com/Identity/Account/";
-    public const string AccountManagementUrl = $"{AccountBaseUrl}Manage";
-    public const string AccountRegisterUrl = $"{AccountBaseUrl}Register";
-    public const string AccountResendConfirmationUrl = $"{AccountBaseUrl}ResendEmailConfirmation";
-    public const string AccountForgotPasswordUrl = $"{AccountBaseUrl}ForgotPassword";
+    // We never talk to the account site ourselves, it just follows wherever auth and hub ended up.
+    // If we only get through via the fallback, the browser probably won't do any better on the primary.
+    private static readonly UrlFallbackSet AccountBaseUrl = new([
+        "https://account.spacestation14.com/Identity/Account/",
+        "https://account.fallback.spacestation14.com/Identity/Account/"
+    ], InfraRoute);
+    public static readonly UrlFallbackSet AccountManagementUrl = AccountBaseUrl + "Manage";
+    public static readonly UrlFallbackSet AccountRegisterUrl = AccountBaseUrl + "Register";
+    public static readonly UrlFallbackSet AccountResendConfirmationUrl = AccountBaseUrl + "ResendEmailConfirmation";
+    public static readonly UrlFallbackSet AccountForgotPasswordUrl = AccountBaseUrl + "ForgotPassword";
     public const string WebsiteUrl = "https://spacestation14.com";
     public const string DownloadUrl = "https://spacestation14.com/about/nightlies/";
     public const string NewsFeedUrl = "https://spacestation14.com/post/index.xml";
@@ -49,12 +55,12 @@ public static class ConfigConstants
     private static readonly UrlFallbackSet RobustBuildsBaseUrl = new([
         "https://robust-builds.cdn.spacestation14.com/",
         "https://robust-builds.fallback.cdn.spacestation14.com/"
-    ]);
+    ], CdnRoute);
 
     private static readonly UrlFallbackSet LauncherDataBaseUrl = new([
         "https://launcher-data.cdn.spacestation14.com/",
         "https://launcher-data.fallback.cdn.spacestation14.com/"
-    ]);
+    ], CdnRoute);
 
     public static readonly UrlFallbackSet RobustBuildsManifest = RobustBuildsBaseUrl + "manifest.json";
     public static readonly UrlFallbackSet RobustModulesManifest = RobustBuildsBaseUrl + "modules.json";

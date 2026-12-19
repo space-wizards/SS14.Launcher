@@ -83,15 +83,11 @@ public class OptionsTabViewModel : MainWindowTabViewModel
 
     public void OpenLogDirectory()
     {
-        Process.Start(new ProcessStartInfo
-        {
-            UseShellExecute = true,
-            FileName = LauncherPaths.DirLogs
-        });
+        Helpers.OpenFolder(LauncherPaths.DirLogs);
     }
 
     public void OpenAccountSettings()
     {
-        Helpers.OpenUri(ConfigConstants.AccountManagementUrl);
+        Helpers.OpenUri(ConfigConstants.AccountManagementUrl.GetPreferredUrl());
     }
 }

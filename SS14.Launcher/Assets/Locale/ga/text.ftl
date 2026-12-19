@@ -271,12 +271,6 @@ tab-servers-list-status-error = Tharlaigh earráid i rith na maistirliostaí fre
 tab-servers-list-status-none-filtered = Ní tagann aon freastalaí le chéile le do shocruithe cuardaigh nó scagaire.
 tab-options-log-launcher-desc = Cuir logáil den lainseálaí ar siúl. Úsáideach do fhorbróirí. (atosú lainseálaí uaidh)
 tab-options-verbose-launcher-logging-desc = Nuair atá na forbróirí trína chéile go *fíor* le do fhadhb. (atosú lainseálaí uaidh)
-main-window-rosetta-desc =
-    Tá an chuma ort go bhfuil tú ar Mac de shileacan Apple agus go ritheann tú an cluiche le Rosetta 2. B'fhéidir beidh feidhmiú agus saolré cadhnra is fearr agat má ritheann tú an cluiche go dúchasach.
-
-    Chun é a dhéanamh, deaschliceáil an lainseálaí i bhFinder, roghnaigh "Faigh Eolas"/"Get Info" agus díthiceáil "Oscail le Rosetta"/"Open using Rosetta". Tar éis é sin, atosaigh an lainseálaí.
-
-    Má ritheann an cluiche le Rosetta 2 d'aon ghnó, is féidir leat an fógra seo a ruaig agus ní thiocfaidh sé arís. Áfach, má dhéanann tú é seo chun fadhb a dheisiú, déan tuairisc fabht, le do thoil.
 main-window-rosetta-accept = Lean ar aghaidh
 main-window-error-connecting-auth-server = Earráid le linn ceangal le freastalaí fíordheimhnithe
 region-short-asia-north = Áise Thuaidh

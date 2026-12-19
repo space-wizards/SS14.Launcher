@@ -40,7 +40,6 @@ connecting-status-update-error-no-module-for-platform = This server requires add
 connecting-status-update-error-unknown = Unknown
 connecting-status-updating = Updating: { $status }
 connecting-status-connecting = Fetching connection info from server…
-connecting-status-connection-failed = Failed to connect to server!
 connecting-status-starting-client = Starting client…
 connecting-status-not-a-content-bundle = File is not a valid content bundle!
 connecting-status-client-crashed = Client seems to have crashed while starting. If this persists, please ask on Discord or GitHub for support.
@@ -175,6 +174,7 @@ main-window-early-access-title = Heads up!
 main-window-early-access-desc = Space Station 14 is still very much in alpha. We hope you like what you see, and maybe even stick around, but make sure to keep your expectations modest for the time being.
 main-window-early-access-accept = Got it!
 main-window-background-updating = Updating content...
+main-window-fallback-route = Using fallback connection
 main-window-epilepsy-title = Photosensitivity warning
 main-window-epilepsy-desc =
     A very small percentage of people may experience seizures or loss of consciousness when exposed to flashing lights or certain visual patterns, even if they have no history of epilepsy.
@@ -196,11 +196,11 @@ main-window-intel-degrade-desc =
 main-window-intel-degrade-accept = I understand and have taken the necessary precautions.
 main-window-rosetta-title = You are running the game using Rosetta 2!
 main-window-rosetta-desc =
-    You seem to be on an Apple Silicon Mac and are running the game using Rosetta 2. You may enjoy better performance and battery life by running the game natively.
+    You seem to be on an Apple Silicon Mac and are running the game using Rosetta 2 (Intel Emulation). You may enjoy better performance and battery life by running the game natively.
 
-    To do this, right click the launcher in Finder, select "Get Info" and uncheck "Open using Rosetta". After that, restart the launcher.
+    To do this, right click the launcher in Finder, select "Get Info" and uncheck "Open using Rosetta". After that, restart the launcher. On Steam you will need to right click on the game > Manage > Browse local files to get to the right folder.
 
-    If you are intentionally running the game using Rosetta 2, you can dismiss this message and it will not appear again. Although if you are doing this in an attempt to fix a problem, please make a bug report.
+    If you are intentionally running the game using Rosetta 2 in an attempt to fix a problem that only effects Apple Silicon, please make a bug report instead.
 main-window-rosetta-accept = Continue
 main-window-background-fetch-title = Download updates in the background?
 main-window-background-fetch-desc =
@@ -357,6 +357,9 @@ tab-development-disable-signing = Disable Engine Signature Checks
 tab-development-disable-signing-desc = { "[" }DEV ONLY] Disables verification of engine signatures. DO NOT ENABLE UNLESS YOU KNOW EXACTLY WHAT YOU'RE DOING.
 tab-development-enable-engine-override = Enable engine override
 tab-development-enable-engine-override-desc = Override path to load engine zips from (release/ in RobustToolbox)
+tab-development-error-testing = Error testing
+tab-development-error-testing-desc = Make the launcher fail on purpose, to see the error screens and codes. Some entries only write to the log, and one fully crashes the launcher.
+tab-development-error-testing-trigger = Trigger
 
 ## Strings for the "home" tab
 

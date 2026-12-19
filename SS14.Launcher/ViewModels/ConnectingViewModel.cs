@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Avalonia.Platform.Storage;
 using Splat;
+using SS14.Launcher.Errors;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models;
 using SS14.Launcher.Utility;
@@ -20,6 +21,7 @@ public class ConnectingViewModel : ViewModelBase
     private readonly CancellationTokenSource _cancelSource = new CancellationTokenSource();
 
     private string? _reasonSuffix;
+    private bool _failureShown;
 
     public bool IsErrored
         => _connector.Status == ConnectionFailed ||
@@ -79,6 +81,10 @@ public class ConnectingViewModel : ViewModelBase
                         || _connector is { Status: ClientExited, ClientExitedBadly: false })
                     {
                         CloseOverlay();
+                    }
+                    else if (IsErrored)
+                    {
+                        ShowFailure();
                     }
 
                     break;
@@ -177,7 +183,6 @@ public class ConnectingViewModel : ViewModelBase
                 _ => "connecting-update-status-unknown"
             }))) + _reasonSuffix,
             Connecting => _loc.GetString("connecting-status-connecting") + _reasonSuffix,
-            ConnectionFailed => _loc.GetString("connecting-status-connection-failed"),
             StartingClient => _loc.GetString("connecting-status-starting-client") + _reasonSuffix,
             NotAContentBundle => _loc.GetString("connecting-status-not-a-content-bundle"),
             ClientExited => _connector.ClientExitedBadly
@@ -192,9 +197,34 @@ public class ConnectingViewModel : ViewModelBase
         {
             NoEngineForPlatformException => _loc.GetString("connecting-status-update-error-no-engine-for-platform"),
             NoModuleForPlatformException => _loc.GetString("connecting-status-update-error-no-module-for-platform"),
+            { } e => _loc.GetString("connecting-status-update-error", ("err", $"{e.GetType().Name}: {e.Message}")),
             _ => _loc.GetString("connecting-status-update-error",
-                ("err", _updater.UpdateException?.Message ?? _loc.GetString("connecting-status-update-error-unknown")))
+                ("err", _loc.GetString("connecting-status-update-error-unknown")))
         };
+    }
+
+    // The error code line for the current failure, including the exit code if the game exited.
+    private string GetErrorCodeText()
+    {
+        if (!IsErrored || _connector.FailureCode is not { } code)
+            return string.Empty;
+
+        if (_connector.ClientExitCode is not { } exitCode)
+        {
+            return _loc.GetString("error-code-label", ("code", code.ToString()))
+                   + "\n" + _loc.GetString("error-code-help");
+        }
+
+        if (!OperatingSystem.IsWindows() && exitCode is > 128 and <= 192)
+        {
+            return _loc.GetString("error-code-label-exit-signal",
+                       ("code", code.ToString()), ("exit", exitCode), ("signal", exitCode - 128))
+                   + "\n" + _loc.GetString("error-code-help");
+        }
+
+        return _loc.GetString("error-code-label-exit-code",
+                   ("code", code.ToString()), ("exit", exitCode))
+               + "\n" + _loc.GetString("error-code-help");
     }
 
     public string TitleText => _connectionType switch
@@ -238,9 +268,27 @@ public class ConnectingViewModel : ViewModelBase
         _connector.LaunchContentBundle(file, _cancelSource.Token);
     }
 
-    public void ErrorDismissed()
+    /// <summary>
+    /// Replaces this screen with the regular error overlay (title, message, hint, code, OK button).
+    /// </summary>
+    private void ShowFailure()
     {
+        if (_failureShown)
+            return;
+
+        _failureShown = true;
+
+        var titleKey = _connectionType == ConnectionType.ContentBundle
+            ? "error-overlay-title-content-bundle-failed"
+            : "error-overlay-title-connect-failed";
+
+        // "Failed to connect to server!" would only repeat the title, so it can go away >:(
+        var message = StatusText;
+        var code = _connector.FailureCode ?? ErrorCodes.GenUnexpected;
+        var codeText = GetErrorCodeText();
+
         CloseOverlay();
+        _windowVm.ShowFailureOverlay(_loc.GetString(titleKey), message, code, codeText);
     }
 
     private void CloseOverlay()

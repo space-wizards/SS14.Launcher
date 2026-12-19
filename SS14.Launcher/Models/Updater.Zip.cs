@@ -9,6 +9,7 @@ using Dapper;
 using Microsoft.Data.Sqlite;
 using Serilog;
 using SharpZstd.Interop;
+using SS14.Launcher.Errors;
 using SS14.Launcher.Models.ContentManagement;
 using SS14.Launcher.Utility;
 
@@ -86,8 +87,9 @@ public sealed partial class Updater
         {
             if (!expectHash.Equals(newFileHashString, StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException(
-                    $"Hash mismatch. Expected: {expectHash}, got: {newFileHashString}");
+                throw new UpdateException(
+                    $"Hash mismatch. Expected: {expectHash}, got: {newFileHashString}",
+                    ErrorCodes.UpdZipHash);
             }
         }
 
