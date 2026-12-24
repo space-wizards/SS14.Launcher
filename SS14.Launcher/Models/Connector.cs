@@ -684,6 +684,8 @@ public partial class Connector : ObservableObject
             throw new ConnectException(ConnectionStatus.ClientExited, ErrorCodes.CliNoLoader);
         }
 
+        await Task.Run(GameDataExecuteBlock.Apply);
+
         var process = Process.Start(startInfo);
 
         if (process != null)
