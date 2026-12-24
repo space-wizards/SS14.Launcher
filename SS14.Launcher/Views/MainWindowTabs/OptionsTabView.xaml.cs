@@ -22,8 +22,7 @@ public partial class OptionsTabView : UserControl
 
     private void Flip(object? o, RoutedEventArgs routedEventArgs)
     {
-        var window = (Window?) VisualRoot;
-        if (window == null)
+        if (TopLevel.GetTopLevel(this) is not Window window)
             return;
 
         window.Classes.Add("DoAFlip");
