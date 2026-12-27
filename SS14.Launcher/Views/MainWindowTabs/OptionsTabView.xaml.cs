@@ -2,7 +2,6 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Microsoft.Toolkit.Mvvm.Messaging;
 using Serilog;
 using Splat;
@@ -22,8 +21,7 @@ public partial class OptionsTabView : UserControl
 
     private void Flip(object? o, RoutedEventArgs routedEventArgs)
     {
-        var window = (Window?) VisualRoot;
-        if (window == null)
+        if (TopLevel.GetTopLevel(this) is not Window window)
             return;
 
         window.Classes.Add("DoAFlip");
