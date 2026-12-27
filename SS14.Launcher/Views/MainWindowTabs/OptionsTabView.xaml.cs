@@ -2,7 +2,6 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Microsoft.Toolkit.Mvvm.Messaging;
 using Serilog;
 using Splat;
