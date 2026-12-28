@@ -34,6 +34,7 @@ internal sealed class RedialApi : IRedialApi
         "DOTNET_TC_QuickJitForLoops",
         "DOTNET_ReadyToRun",
         "DOTNET_gcServer",
+        "DOTNET_GCgen0MaxBudget",
     ];
 
     private readonly string _launcher;

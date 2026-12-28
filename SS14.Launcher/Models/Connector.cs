@@ -645,6 +645,8 @@ public partial class Connector : ObservableObject
 
         if (launchInfo.ServerGC)
             EnvVar("DOTNET_gcServer", "1");
+        else
+            EnvVar("DOTNET_GCgen0MaxBudget", "400000"); // 4 MB. Dotnet sizes gen0 by L3 cache so this might otherwise be huge if you have a big L3 cache.
 
         ConfigureMultiWindow(launchInfo, startInfo);
 
